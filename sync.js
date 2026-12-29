@@ -44,7 +44,8 @@ const Sync = (() => {
       for (const i of y) { const o = m.get(i.id); if (!o || i.u > o.u) m.set(i.id, o ? { ...i, torn: o.torn || i.torn } : i); else if (i.torn) m.set(i.id, { ...o, torn: true }); }
       return [...m.values()];
     };
-    let receipts = join(a.receipts, b.receipts).sort((x, y) => x.serial - y.serial || x.at - y.at || (x.id < y.id ? -1 : 1)).map(r => ({ ...r }));
+    // 지운 뒤 다시 고치지 않은 영수증은 지운 채로 둔다
+    let receipts = join(a.receipts, b.receipts).filter(r => !(deleted[r.id] >= r.u)).sort((x, y) => x.serial - y.serial || x.at - y.at || (x.id < y.id ? -1 : 1)).map(r => ({ ...r }));
     const goals = join(a.goals, b.goals).map(g => ({ ...g }));
     // 두 기기에서 같은 활동을 각각 뽑았다면 먼저 뽑은 영수증을 쓰고, 기록을 남긴 영수증은 버리지 않는다
     const first = new Map();

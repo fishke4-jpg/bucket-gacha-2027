@@ -103,40 +103,49 @@ function renderList() {
   if (!state.goals.length) ul.append(el('li', { className: 'empty' }, '버킷리스트를 작성하세요'));
   for (const g of [...state.goals].reverse()) {
     const r = g.receiptId && receiptOf(g.receiptId), li = el('li', { className: r ? 'drawn' : '' });
+    const tag = el('button', { type: 'button', className: 'tier' }); setTierTag(tag, g.tier); ul.append(li);
+    if (r) { tag.disabled = true; tag.setAttribute('aria-label', `등급 ${g.tier}`); }
+    else tag.onclick = () => { g.tier = nextTier(g.tier); touch(g); setTierTag(tag, g.tier); save(); };
     if (editId === g.id) {
-      const input = el('input', { type: 'text', value: g.title, maxLength: 40, 'aria-label': '활동명 수정', enterKeyHint: 'done' });
+      const input = el('input', { type: 'text', value: g.title, maxLength: 40, 'aria-label': '내용 수정', enterKeyHint: 'done' });
       const form = el('form', { className: 'edit' }, input, el('button', { type: 'submit', className: 'ink' }, '저장'));
       form.onsubmit = e => {
         e.preventDefault(); const v = input.value.trim(); if (!v) return input.focus();
-        g.title = v; touch(g); editId = openId = null; save(); renderList();
+        // 이미 뽑은 항목이면 영수증과 BOARD에 적힌 이름도 함께 바꾼다
+        if (v !== g.title) { for (const o of [g, ...receiptsOf(g)]) { o.title = v; touch(o); } save(); }
+        editId = openId = null; renderList();
       };
       input.onkeydown = e => { if (e.key === 'Escape') { editId = null; renderList(); } };
-      li.append(form); ul.append(li); input.focus(); continue;
+      li.append(el('div', { className: 'row' }, tag, form)); input.focus(); continue;
     }
-    const name = el('button', { type: 'button', className: 'name' }, g.title);
-    const tag = el('button', { type: 'button', className: 'tier' }); setTierTag(tag, g.tier);
-    if (r) {
-      tag.disabled = true; tag.setAttribute('aria-label', `등급 ${g.tier}`);
-      name.setAttribute('aria-label', `${g.title}, 뽑음, 영수증 보기`);
-      name.onclick = () => r.torn ? openDetail(r.id) : location.hash = '#draw';
-    } else {
-      name.setAttribute('aria-expanded', openId === g.id);
-      name.onclick = () => { openId = openId === g.id ? null : g.id; renderList(); };
-      tag.onclick = () => { g.tier = nextTier(g.tier); touch(g); setTierTag(tag, g.tier); save(); };
-    }
-    li.append(el('div', { className: 'row' }, name, r ? el('span', { className: 'no' }, serial(r.serial)) : null, tag));
-    if (!r && openId === g.id) {
-      const ed = el('button', { type: 'button' }, '수정'), del = el('button', { type: 'button' }, '삭제');
-      ed.onclick = () => { editId = g.id; renderList(); };
-      del.onclick = () => {
-        const i = state.goals.indexOf(g); if (i < 0) return renderList();
-        state.goals.splice(i, 1); state.deleted[g.id] = Math.max(Date.now(), g.u); openId = null; save(); renderList();
-        toast('삭제했어요', () => { state.goals.splice(i, 0, g); g.u = Math.max(Date.now(), state.deleted[g.id] || 0) + 1; delete state.deleted[g.id]; save(); render(); });
-      };
-      li.append(el('div', { className: 'tools' }, ed, del));
-    }
-    ul.append(li);
+    const name = el('button', { type: 'button', className: 'name' }, g.title); name.dataset.goal = g.id;
+    name.setAttribute('aria-expanded', openId === g.id);
+    name.onclick = () => { openId = openId === g.id ? null : g.id; renderList(); $('goals').querySelector(`[data-goal="${g.id}"]`)?.focus({ preventScroll: true }); };
+    li.append(el('div', { className: 'row' }, tag, name,
+      r ? el('span', { className: 'no' }, serial(r.serial), el('b', {}, r.dueDate ? `${+r.dueDate.slice(5, 7)}월` : CONFIG.undatedLabel)) : null));
+    if (openId !== g.id) continue;
+    const button = (label, fn) => { const b = el('button', { type: 'button' }, label); b.onclick = fn; return b; };
+    const tools = el('div', { className: 'tools' });
+    if (r) tools.append(button('영수증 보기', () => r.torn ? openDetail(r.id) : location.hash = '#draw')); // 아직 안 뜯었으면 프린터로
+    tools.append(button('내용 수정하기', () => { editId = g.id; renderList(); }), button('삭제하기', () => {
+      if (!r) return removeGoal(g);
+      const no = button('취소', renderList);
+      tools.replaceChildren(el('p', {}, '영수증과 메모도 함께 지워지고 BOARD에서도 사라져요. 삭제할까요?'), button('삭제', () => removeGoal(g)), no); no.focus();
+    }));
+    li.append(tools);
   }
+}
+const receiptsOf = g => state.receipts.filter(r => r.goalId === g.id);
+function removeGoal(g) {
+  const i = state.goals.indexOf(g); if (i < 0) return renderList();
+  const gone = [g, ...receiptsOf(g)], t = Math.max(Date.now(), ...gone.map(o => o.u));
+  state.goals.splice(i, 1); state.receipts = state.receipts.filter(r => r.goalId !== g.id);
+  for (const o of gone) state.deleted[o.id] = t;
+  openId = null; save(); renderList();
+  toast('삭제했어요', () => {
+    for (const o of gone) { o.u = Math.max(Date.now(), t) + 1; delete state.deleted[o.id]; }
+    state.goals.splice(i, 0, g); state.receipts.push(...gone.slice(1)); state.receipts.sort((a, b) => a.serial - b.serial); save(); render();
+  });
 }
 let toastTimer;
 function toast(msg, undo) {

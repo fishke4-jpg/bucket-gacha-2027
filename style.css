@@ -28,22 +28,29 @@ nav a:focus-visible{outline-offset:-6px}
 /* LIST */
 .sheet{position:relative;width:min(100% - 32px,520px);margin:18px auto 40px;padding:18px 20px 14px;background:var(--paper) url(img/paper-fill.webp) center/100% auto;filter:drop-shadow(2px 5px 6px #35392d40)}
 .sheet::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:12px;background:url(img/paper-teeth.webp) 0 100%/218px 12px repeat-x}
-#add{display:flex;align-items:center;gap:8px;padding-bottom:14px;border-bottom:2px dashed var(--ink)}
+#add{display:flex;align-items:center;gap:8px;padding-bottom:14px;border-bottom:2px solid var(--ink)}
 #add input{flex:1;height:44px;padding:0;border:0;border-radius:0;background:none;outline-offset:0}
 input::placeholder,textarea::placeholder{color:#6d6b65;opacity:1}
 .ink{height:44px;padding:0 14px;background:var(--ink);color:var(--paper)}
-.tier{flex:none;width:52px;height:44px;display:grid;place-items:center}
-.tier::before{content:attr(data-tier);width:48px;height:28px;display:grid;place-items:center;border:1.5px solid var(--ink);font-size:15px;line-height:1}
-.tier:active::before{background:var(--ink);color:var(--paper)}
+@font-face{font-family:Pill;src:url(data:font/woff2;base64,d09GMgABAAAAAAOgABAAAAAABvQAAANFAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbZhwqBmA/U1RBVFoAPBEICoJMgj4BNgIkAxALCgAEIAWELgcgDAcbwAVRVDD+IT4O48auhGgiBpdHHEILMzutrfH89/vxW/vc+xVRzXRPeLOsXs0r00kklemE/odMJMQ3vF7+e8lVydUY66iSAp0LePvSJk7yJOW+Rk/kz99SOy4swOuRRGmG56U/Cwtr4+sCnOBEdlM6wfnIhxsInqoXpTy8Fg2TXcRdCqYDSkQTwaT1aMieoooG4HaBHbAANx2G/4KcF/sswBlBdGVcjCuL6bBaBEQBiFJaGnvoN4pkA64BoNdUe2CM+l3P8GK7Tf6i/UJt/IlDB6pKwWVV6pvlfzzQ98MdCNTMeovVUBHjGuZDsR1yWxhQIOT2aWUAAjk7wJpgEMSoucJAyBKTgAiZbA/QlMoyAAFF8ChN0NmMjxZR5ZXDf4DVvZ3h03BCAJFhMAvRwTg6rgNeATogSpYEumO5uAMubj540BefnYUorsOkQxf9sJkZYNqI+/rjx+DOo5JGfRMG0Bnrl+DsoX2Ynl3TNA3Ozvrjm2bAnTOP8fVTp/YfhrNnNfJw1s7j648RMOlU38DWrh8wtfgdwJ1Hj8pO2OvDGuoHt2FuhJ/u7fvHeW457164uDFBf0DZ+4ZKKZuRMwozDMeXf/vLmmafcwypC/cNuePtCB7irdt9+unctkLECf3YnNCw6WKM8J4R3kW4el2rwLpcRPeukAoqtjIlI6veyKz7V1St+ClUek2a/n332bOBIH+/nC635dYVVEHEliY1cuohEsAVAZS8byNEdbd7xldnFH0LU39DTtrDv2N9B2wbvrS99RujCoRPk7f/BpzADYJVrxf2A5W143NXH4gB0e0MMoGXZnitSZ/AG1SI1Q5AmekPNDtoy90MRizNdGXU6mzsC9OzDxCTOYpP0idhCY+cgqX0uRUsQ/d7drOyGdVHJVMMiEAjFxSh4RAXg1wTxFN6lyFWEWr0sTIQ8QYgDBoQrfr0R5HBTg2w6ZeGQJCp8qgGceLxrMwI1cwsVJxB/eI0GGUjIpKujyriGdUTmanyWJkI6ohkg0xYfWjxSCRKumqVqpRKD6MehzVZVxhQWVlEkNmcsWb3CQ1VVAkGoryCXhTPqNAIG5aFQCQoNYBlouLVsTJjWaDAYBKLze8ZHr7vLwEAAA==) format("woff2")} /* Archivo Expanded Black, N R S 세 글자만 (OFL) */
+.tier{flex:none;width:56px;height:44px;display:grid;place-items:center}
+.tier::before{content:attr(data-tier);box-sizing:border-box;min-width:34px;height:26px;padding:0 8px;display:grid;place-items:center;border-radius:13px;background:var(--c);color:#222;font:15px/1 Pill,"Arial Black",sans-serif}
+.tier[data-tier=N]{--c:#e0557f}.tier[data-tier=R]{--c:#64c8ff}.tier[data-tier=SR]{--c:#ffaa45}.tier[data-tier=SSR]{--c:#c8f000}
+.tier:not(:disabled):active::before{transform:scale(.94)}
 ul{list-style:none;margin:0;padding:0}
 #goals li{border-bottom:1.5px dashed #22222280}
 .row{display:flex;align-items:center;gap:8px;min-height:56px}
 .row .name{flex:1;align-self:stretch;padding:12px 0;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
 .drawn .name{color:#77746d}
-.drawn .tier{color:#77746d;cursor:default}.drawn .tier::before{border-color:#a7a49c;background:none;color:inherit}
-.no{flex:none;color:#77746d;font-size:14px}
+.drawn .tier{cursor:default}.drawn .tier::before{opacity:.5}
+.no{flex:none;display:flex;gap:8px;color:#77746d;font-size:14px}
+.no b{min-width:28px;font-weight:400;text-align:right;color:var(--ink)}
 .tools{display:flex;gap:8px;padding:0 0 12px}
 .tools button{height:44px;padding:0 18px;border:1.5px solid var(--ink)}
+#goals .tools{flex-wrap:wrap;gap:6px}
+#goals .tools button{flex:1 0 auto;padding:0 9px;font-size:14px}
+#goals .tools p{flex:0 0 100%;margin:0;font-size:14px;word-break:keep-all}
+.row .edit{flex:1}
 .edit{display:flex;gap:8px;padding:8px 0}
 .edit input{flex:1;height:44px;padding:0 10px;border:1.5px solid var(--ink);border-radius:0;background:#fffdf8}
 .empty{padding:34px 0;text-align:center}
