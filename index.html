@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>2027 버킷가챠</title>
+<meta name="claude:search" content="2027 버킷가챠. 2027년에 하고 싶은 일을 적고 심볼 키패드를 눌러 하나씩 뽑으면 감열 영수증으로 출력되는 버킷리스트 뽑기 장난감. 영수증에 기한, 메모, 상태를 남기고 1월부터 12월까지 주방 오더 레일 보드에 걸어 본다. Bucket list gacha with a retro keypad and receipt printer.">
+<meta name="theme-color" content="#c9cfc5">
+<link rel="icon" href="img/key-10.webp">
+<link rel="preload" href="fonts/d2coding-subset.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p id="alert" role="alert" hidden></p>
+
+<main>
+  <section id="view-list" class="view" aria-label="LIST" hidden>
+    <img class="logo" src="img/title-logo.webp" alt="BUCKET GACHA 2027" width="385" height="203">
+    <div class="sheet">
+      <form id="add">
+        <input id="new-title" type="text" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="2027년에 하고 싶은 일" aria-label="하고 싶은 일">
+        <button type="button" id="new-tier" class="tier"></button>
+        <button type="submit" class="ink">추가</button>
+      </form>
+      <button type="button" id="keep" hidden>복구 코드를 적어 두세요 &gt;</button>
+      <ul id="goals"></ul>
+      <p class="note" id="note">기록은 이 브라우저에만 저장됩니다. 브라우저 데이터를 지우면 함께 사라져요.</p>
+      <div id="online" hidden>
+        <div id="code-box">
+          <p>내 복구 코드</p>
+          <div class="line"><strong id="code"></strong><button type="button" id="copy" class="ink">복사</button></div>
+          <p class="note">기록이 지워지거나 휴대폰을 바꾸면 이 코드로 되살려요. 코드를 아는 사람은 내 목록을 보고 고칠 수 있으니 혼자만 보관하세요. 잃어버리면 다시 알려 드릴 수 없어요.</p>
+        </div>
+        <details>
+          <summary>복구 코드로 목록 불러오기</summary>
+          <form id="restore" class="edit">
+            <input id="restore-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="GACHA-" aria-label="복구 코드">
+            <button type="submit" class="ink">찾기</button>
+          </form>
+          <p id="restore-msg" class="note" role="status"></p>
+          <div id="restore-pick" class="tools" hidden>
+            <button type="button" id="pick-merge">합치기</button><button type="button" id="pick-replace">불러온 목록만 쓰기</button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-draw" class="view" aria-label="DRAW" hidden>
+    <img class="logo" src="img/title-logo.webp" alt="BUCKET GACHA 2027" width="385" height="203">
+    <div class="machine">
+      <div class="keypad" id="keypad" role="group" aria-label="심볼 키패드"></div>
+      <div class="printer" id="printer">
+        <img class="body" src="img/printer-body.webp" alt="" width="450" height="664">
+        <div class="slot" id="slot"></div>
+      </div>
+    </div>
+    <p id="live" class="sr" aria-live="polite"></p>
+  </section>
+
+  <section id="view-board" class="view" aria-label="BOARD" hidden>
+    <img class="plate" src="img/header.webp" alt="월별 보드" width="367" height="122">
+    <div id="rails"></div>
+  </section>
+</main>
+
+<nav aria-label="화면">
+  <a href="#list">LIST</a><a href="#draw">DRAW</a><a href="#board">BOARD</a>
+</nav>
+
+<div id="toast" role="status" hidden><span></span><button type="button">되돌리기</button></div>
+
+<dialog id="detail" aria-label="영수증">
+  <button type="button" id="close" aria-label="닫기">×</button>
+  <div id="detail-body"></div>
+  <button type="button" id="close2">닫기</button>
+</dialog>
+
+<script src="config.js"></script>
+<script src="sync.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+@font-face{font-family:D2;src:url(fonts/d2coding-subset.woff2) format("woff2");font-display:swap}
+/* 자주 쓰지 않는 한글이 나올 때만 내려받는다 */
+@font-face{font-family:D2Full;src:url(fonts/d2coding-full.woff2) format("woff2");font-display:swap}
+/* 월 표기 손글씨: 송암 이형식체 원본 파일 그대로. BOARD를 열 때만 내려받는다 */
+@font-face{font-family:Songam;src:url(fonts/songam-ihyeongsik.ttf) format("truetype");font-display:swap}
+
+:root{color-scheme:light;--ink:#222;--paper:#f9f6f0;--sage:#c9cfc5;--nav:56px;--safe:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--sage)}
+body{margin:0;color:var(--ink);font:16px/1.5 D2,D2Full,monospace;overflow-x:clip;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;
+  padding:env(safe-area-inset-top,0px) 0 calc(var(--nav) + var(--safe))}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--sage) url(img/background.webp) center/cover}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+img{display:block}
+:focus-visible{outline:2px dashed var(--ink);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.logo{width:clamp(116px,34vw,168px);height:auto;margin:0 auto}
+.view{padding-top:16px}
+#alert{margin:0;padding:10px 16px;background:var(--ink);color:var(--paper);font-size:14px}
+
+nav{position:fixed;inset:auto 0 0;z-index:5;display:flex;justify-content:center;padding-bottom:var(--safe);background:#e4dfd5;box-shadow:0 -1px 0 #b9b4a8,inset 0 1px 0 #f6f2ea}
+nav a{flex:1;max-width:180px;height:var(--nav);display:grid;place-items:center;color:var(--ink);text-decoration:none}
+nav a[aria-current]{background:var(--ink);color:var(--paper)}
+nav a:focus-visible{outline-offset:-6px}
+
+/* LIST */
+.sheet{position:relative;width:min(100% - 32px,520px);margin:18px auto 40px;padding:18px 20px 14px;background:var(--paper) url(img/paper-fill.webp) center/100% auto;filter:drop-shadow(2px 5px 6px #35392d40)}
+.sheet::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:12px;background:url(img/paper-teeth.webp) 0 100%/218px 12px repeat-x}
+#add{display:flex;align-items:center;gap:8px;padding-bottom:14px;border-bottom:2px dashed var(--ink)}
+#add input{flex:1;height:44px;padding:0;border:0;border-radius:0;background:none;outline-offset:0}
+input::placeholder,textarea::placeholder{color:#6d6b65;opacity:1}
+.ink{height:44px;padding:0 14px;background:var(--ink);color:var(--paper)}
+.tier{flex:none;width:52px;height:44px;display:grid;place-items:center}
+.tier::before{content:attr(data-tier);width:48px;height:28px;display:grid;place-items:center;border:1.5px solid var(--ink);font-size:15px;line-height:1}
+.tier:active::before{background:var(--ink);color:var(--paper)}
+ul{list-style:none;margin:0;padding:0}
+#goals li{border-bottom:1.5px dashed #22222280}
+.row{display:flex;align-items:center;gap:8px;min-height:56px}
+.row .name{flex:1;align-self:stretch;padding:12px 0;text-align:left;word-break:keep-all;overflow-wrap:anywhere}
+.drawn .name{color:#77746d}
+.drawn .tier{color:#77746d;cursor:default}.drawn .tier::before{border-color:#a7a49c;background:none;color:inherit}
+.no{flex:none;color:#77746d;font-size:14px}
+.tools{display:flex;gap:8px;padding:0 0 12px}
+.tools button{height:44px;padding:0 18px;border:1.5px solid var(--ink)}
+.edit{display:flex;gap:8px;padding:8px 0}
+.edit input{flex:1;height:44px;padding:0 10px;border:1.5px solid var(--ink);border-radius:0;background:#fffdf8}
+.empty{padding:34px 0;text-align:center}
+.note{margin:14px 0 0;font-size:13px;color:#5c5a54;word-break:keep-all}
+
+#keep{display:block;width:100%;min-height:48px;text-align:left;text-decoration:underline;text-underline-offset:4px;border-bottom:1.5px dashed #22222280}
+#online{margin-top:14px;padding-top:14px;border-top:2px dashed var(--ink)}
+#online p{margin:0}#online .note{margin:8px 0 0}
+#online .line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px}
+#code{font-weight:400;font-size:clamp(15px,4.6vw,20px);user-select:all;-webkit-text-stroke:.3px currentColor}
+#online details{margin-top:12px}
+#online summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+#online summary::-webkit-details-marker{display:none}
+#restore input{text-transform:uppercase}
+#restore-pick{padding-top:12px;flex-wrap:wrap}
+
+/* DRAW */
+.machine{--w:min(78vw,330px);display:grid;justify-content:center;justify-items:center;gap:14px;padding:14px 0 36px}
+.keypad{position:relative;width:var(--w);aspect-ratio:459/474;background:url(img/keypad.webp) 0 0/100% 100%;filter:drop-shadow(5px 9px 9px #3c40364d)}
+.keypad button{position:absolute;border-radius:14%}
+.keypad button img{position:absolute;left:2.6%;top:2.5%;width:94.8%;height:95%;opacity:0}
+.keypad button:not([aria-disabled=true]):active,.keypad button.down{background:#4b453b}
+.keypad button:not([aria-disabled=true]):active img,.keypad button.down img{opacity:1;transform:translateY(2%) scale(.93);filter:brightness(.9)}
+.keypad button[aria-disabled=true]{cursor:default}
+.printer{position:relative;width:calc(var(--w)*450/459);scroll-margin-top:12px}
+.printer .body{width:100%;height:auto;filter:drop-shadow(5px 9px 9px #3c40364d)}
+/* 종이는 슬롯 아래 선에서만 나온다. 좌우 여백은 그림자가 잘리지 않게 하는 용도 */
+.slot{position:absolute;left:0;right:0;top:21.23%;padding:0 17.12% 24px 18.22%;overflow:hidden;pointer-events:none}
+.slot>*{pointer-events:auto}
+.slip{display:block;position:relative;width:100%;padding:34px 8px 40px;margin-bottom:12px;background:url(img/paper-fill.webp) center/100% 100%;text-align:center;font-size:15px;line-height:1.6;word-break:keep-all;filter:drop-shadow(2px 4px 4px #35392d50);text-decoration:none;color:inherit}
+.slip::after{content:"";position:absolute;inset:auto 0 -8px;height:9px;background:url(img/paper-teeth.webp) 0 100%/100% 14px no-repeat}
+.slip.in{animation:feed .5s steps(9)}
+.slip.out{animation:feed .22s steps(5) reverse forwards}
+@keyframes feed{from{transform:translateY(-105%)}}
+.ticket{display:block;width:100%;touch-action:pan-x;cursor:grab;text-align:left}
+.ticket.printing{cursor:default;animation:print 2.8s linear both}
+@keyframes print{0%{transform:translate(0,-100%)}8%{transform:translate(.3px,-91%)}10%{transform:translate(0,-91%)}24%{transform:translate(-.3px,-72%)}27%{transform:translate(0,-72%)}46%{transform:translate(.3px,-46%)}49%{transform:translate(0,-46%)}70%{transform:translate(-.3px,-22%)}73%{transform:translate(0,-22%)}100%{transform:translate(0,0)}}
+.ticket.tear{animation:tear .26s ease-in forwards}
+@keyframes tear{30%{transform:translateY(calc(var(--d,0px) + 4px)) rotate(1.6deg)}100%{transform:translateY(calc(var(--d,0px) + 90px)) rotate(4deg);opacity:0}}
+.hint{position:absolute;left:0;right:0;top:9%;text-align:center;font-size:13px;color:#4d483f;margin:0}
+
+/* 영수증: 원본 902 x 2290 좌표를 폭 비율로 옮긴다. --u = 원본 1px */
+.receipt{position:relative;width:100%;aspect-ratio:902/2290;container-type:inline-size;filter:drop-shadow(2px 5px 6px #35392d50)}
+.receipt>*{--u:calc(100cqw/902);position:absolute}
+.receipt .base{inset:0;width:100%;height:100%}
+.receipt .cell{left:7.206%;top:18.253%;width:85.588%;height:31.397%}
+.receipt .t{font-size:calc(36*var(--u));line-height:1;display:flex;align-items:center;white-space:nowrap}
+.r-date{left:calc(90*var(--u));top:calc(320*var(--u));height:calc(68*var(--u))}
+.r-no{right:calc(90*var(--u));top:calc(320*var(--u));height:calc(68*var(--u))}
+.receipt .r-goal{left:calc(80*var(--u));top:calc(1166*var(--u));width:calc(742*var(--u));height:calc(151*var(--u));font-size:calc(var(--fs,62)*var(--u));line-height:1.2;justify-content:center;text-align:center;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-stroke:calc(1.6*var(--u)) currentColor}
+.r-due{right:calc(90*var(--u));top:calc(1361*var(--u));height:calc(70*var(--u))}
+.r-memo{left:calc(90*var(--u));top:calc(1809*var(--u));width:calc(722*var(--u));height:calc(305*var(--u));font-size:calc(34*var(--u));line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;overflow:hidden}
+
+/* 상세 */
+dialog{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;color:inherit;background:var(--sage) url(img/background.webp) center/cover;overflow-y:auto;overscroll-behavior:contain}
+#detail-body{width:min(100% - 28px,430px);margin:0 auto;padding:calc(56px + env(safe-area-inset-top,0px)) 0 0}
+#close{position:absolute;z-index:2;right:10px;top:calc(6px + env(safe-area-inset-top,0px));width:44px;height:44px;font-size:30px;line-height:1}
+.st{top:64.63%;height:9.61%;width:27.38%}
+.r-pick{left:calc(400*var(--u));right:calc(65*var(--u));top:calc(1342*var(--u));height:calc(116*var(--u))}
+.r-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;-webkit-appearance:none;appearance:none}
+.r-pick input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.r-pick:focus-within{outline:2px dashed var(--ink)}
+.receipt .r-clear{left:calc(225*var(--u));top:calc(1342*var(--u));height:calc(116*var(--u));padding:0 calc(20*var(--u));font-size:calc(32*var(--u));color:#5c5a54;text-decoration:underline;text-underline-offset:3px}
+/* iOS가 입력할 때 화면을 확대하지 않도록 16px로 두고 축소해 맞춘다 */
+textarea.r-memo{border:0;padding:0;margin:0;background:none;resize:none;border-radius:0;overflow-y:auto;font-size:16px;transform-origin:0 0;outline-offset:6px}
+
+#close2{display:block;height:48px;margin:20px auto 28px;padding:0 28px}
+
+/* BOARD */
+.plate{width:clamp(132px,36vw,210px);height:auto;margin:6px auto 26px;filter:drop-shadow(3px 5px 5px #3c403660)}
+.month{position:relative;padding-bottom:22px}
+.rail{position:relative;z-index:2;height:clamp(32px,8.2vw,56px);background:url(img/rail.webp) center/100% 100%;filter:drop-shadow(0 4px 4px #3c403666);pointer-events:none}
+.month h2{position:absolute;z-index:3;margin:0;left:max(5.5vw,calc(50% - 370px));top:clamp(-8px,-1vw,-4px);width:clamp(68px,17.6vw,122px);aspect-ratio:189/92;display:grid;place-items:center;background:url(img/tape-blank.webp) 0 0/100% 100%;font:400 clamp(28px,7.4vw,50px)/1 Songam,cursive}
+.month h2 span{transform:translateY(5%) rotate(-7deg)}
+.hang{position:relative;z-index:1;display:flex;gap:1.8%;width:min(100%,800px);min-height:58px;margin:-4px auto 0;padding:0 7% 16px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding:0 7%;scrollbar-width:none}
+.hang::-webkit-scrollbar{display:none}
+.mini{flex:0 0 calc((100% - 3.6%)/3);scroll-snap-align:start;filter:drop-shadow(2px 4px 4px #3c40364d);text-align:left}
+.mini>span{position:relative;display:block;aspect-ratio:260/352;container-type:inline-size;background:url(img/mini-paper.webp) 0 0/100% 100%}
+.mini[data-s=done]>span{--x:20%}.mini[data-s=dropped]>span{--x:50%}.mini[data-s=change]>span{--x:80%}
+.mini:not([data-s=none])>span{-webkit-mask:radial-gradient(circle at var(--x) 89%,#0000 7%,#000 7.4%);mask:radial-gradient(circle at var(--x) 89%,#0000 7%,#000 7.4%)}
+.mini i{position:absolute;font-style:normal;left:11%;top:5.2%;font-size:10.5cqw;line-height:1}
+.mini img{position:absolute;left:12%;top:16.5%;width:74%;height:auto;filter:drop-shadow(0 0 .4px #222)}
+.mini b{position:absolute;left:6%;right:6%;top:61.5%;height:14.5%;display:grid;place-items:center;font-weight:400;font-size:8.8cqw;line-height:1.12;text-align:center;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-stroke:.3px currentColor}
+.mini b span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.mini:focus-visible{outline-offset:-3px}
+
+#toast{position:fixed;z-index:6;left:50%;transform:translateX(-50%);bottom:calc(var(--nav) + var(--safe) + 14px);display:flex;align-items:center;gap:6px;padding:0 4px 0 16px;background:var(--ink);color:var(--paper);white-space:nowrap;font-size:15px}
+#toast button{height:44px;padding:0 12px;text-decoration:underline;text-underline-offset:3px}
+
+@media(min-width:860px){
+  .machine{--w:400px;grid-template-columns:auto auto;align-items:start;gap:44px}
+  .slot{overflow:clip;overflow-clip-margin:0}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;scroll-behavior:auto!important}}
