@@ -7,7 +7,7 @@ const Sync = (() => {
   const META = CONFIG.storageKey + '-sync', ABC = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
   const RETRY = [5, 15, 60, 300];
   // edit: 이 브라우저에서 바뀐 횟수, synced: 그중 서버까지 간 횟수. 다르면 아직 보낼 것이 있다.
-  let mem = { code: '', rev: 0, edit: 0, synced: 0, kept: false };
+  let mem = { code: '', rev: 0, edit: 0, synced: 0, kept: false, user: undefined };
   let status = 'idle', running = null, timer = 0, fails = 0, lastPull = 0, onChange = () => {};
 
   const meta = () => { try { const m = JSON.parse(localStorage.getItem(META)); if (m && typeof m === 'object') mem = { ...mem, ...m }; } catch {} return mem; };
@@ -102,21 +102,50 @@ const Sync = (() => {
 
   /* 다른 복구 코드의 목록 열기. mode: replace(그 목록으로 바꾸기) | merge(지금 목록과 합치기) */
   async function find(code) { const r = await rpc('gacha_load', { p_code: code, p_rev: 0 }); return r && { rev: r.rev, data: clean(r.data) }; }
-  async function adopt(code, found, mode) {
-    clearTimeout(timer); if (running) await running;
+  async function adopt(code, found, mode, user) {
+    if (running) await running;
+    // 지금 목록을 온라인에 다 올려 둔 뒤에만 다른 목록으로 넘어간다
+    if (hasData(state)) { await run(); const m = meta(); if (!m.code || m.edit !== m.synced) throw new Error('not saved'); }
     clearTimeout(timer);
     try { localStorage.setItem(CONFIG.storageKey + '-previous', JSON.stringify({ code: meta().code, state })); } catch {}
     const n = meta().edit;
-    put({ code, rev: found.rev, edit: n, synced: n, kept: true });
+    put({ code, rev: found.rev, edit: n, synced: n, kept: true, user });
     if (mode === 'merge') absorb(found.data); else { applyState(found.data); storeOnly(); }
-    return run();
+    await run(); if (user === undefined) await whoami();
+  }
+
+  /* 아이디와 비밀번호. 비밀번호는 여기서 변환한 값만 보내고 어디에도 저장하지 않는다 */
+  const loginId = t => { const v = t.trim().toLowerCase(); return /^[a-z0-9_]{4,20}$/.test(v) ? v : null; };
+  async function secret(id, pw) {
+    const enc = new TextEncoder(), k = await crypto.subtle.importKey('raw', enc.encode(pw.normalize('NFC')), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('bucket-gacha-2027:' + id), iterations: 210000 }, k, 256);
+    return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  async function login(id, pw) { return rpc('gacha_login', { p_login: id, p_pass: await secret(id, pw) }); }
+  async function join(id, pw) {
+    await run(); const m = meta(); if (!m.code || !m.rev) throw new Error('not saved');
+    const r = await rpc('gacha_join', { p_code: m.code, p_login: id, p_pass: await secret(id, pw) });
+    if (r.ok) { put({ user: id }); onChange(); }
+    return r;
+  }
+  async function whoami() {
+    const { code } = meta(); if (!code) return;
+    try { const u = await rpc('gacha_whoami', { p_code: code }); if (meta().code === code) { put({ user: u || '' }); onChange(); } } catch {}
+  }
+  // 이 기기에서만 목록을 지운다. 온라인에 다 올라간 것을 확인한 뒤에만 한다
+  async function logout() {
+    await run(); const m = meta(); if (m.edit !== m.synced || status !== 'ok') throw new Error('not saved');
+    clearTimeout(timer);
+    applyState(blank());
+    for (const k of ['', '-previous', '-backup', '-sync']) try { localStorage.removeItem(CONFIG.storageKey + k); } catch {}
+    mem = { code: '', rev: 0, edit: 0, synced: 0, kept: false, user: undefined }; set('idle');
   }
 
   function start() {
     if (!enabled) return;
     // 브라우저 쪽 목록만 비었거나 깨졌다면 서버 것을 처음부터 받아 합친다. 빈 목록으로 덮어쓰지 않기 위해서다
     if (!hasData(state) && meta().code) put({ rev: 0 });
-    return run();
+    return run().then(() => { if (meta().user === undefined) return whoami(); });
   }
 
   if (enabled) {
@@ -128,10 +157,10 @@ const Sync = (() => {
     });
   }
   return {
-    enabled, parse, format, find, adopt, merge, run, start, hasData,
+    enabled, parse, format, find, adopt, merge, run, start, loginId, login, join, logout, hasData,
     touch() { if (!enabled) return; put({ edit: meta().edit + 1 }); if (status !== 'wait') status = 'saving'; onChange(); if (!running) later(1200); },
     keep() { put({ kept: true }); onChange(); },
-    get code() { return enabled ? meta().code : ''; }, get kept() { return meta().kept; }, get status() { return status; },
+    get code() { return enabled ? meta().code : ''; }, get user() { return enabled ? meta().user || '' : ''; }, setUser(u) { put({ user: u }); onChange(); }, get kept() { return meta().kept; }, get status() { return status; },
     set onChange(f) { onChange = f; },
   };
 })();

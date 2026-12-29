@@ -166,6 +166,11 @@ function renderSync() {
   $('online').hidden = false; $('code-box').hidden = !code;
   $('code').textContent = code ? Sync.format(code) : '';
   $('keep').hidden = !code || Sync.kept;
+  const user = Sync.user;
+  $('me').hidden = !user; $('me-id').textContent = user;
+  $('login-box').hidden = !!user; $('join-box').hidden = !code;
+  $('join-title').textContent = user ? '비밀번호 바꾸기' : '아이디 만들기 (원하는 사람만)';
+  if (user && !$('join-id').value) $('join-id').value = user;
 }
 Sync.onChange = renderSync;
 $('copy').onclick = async () => {
@@ -174,26 +179,72 @@ $('copy').onclick = async () => {
   Sync.keep(); setTimeout(() => $('copy').textContent = '복사', 2500);
 };
 $('keep').onclick = () => { $('online').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'center' }); $('copy').focus({ preventScroll: true }); };
-const say = t => $('restore-msg').textContent = t;
+const say = t => { $('restore-msg').textContent = t; if (t) $('restore-msg').scrollIntoView({ block: 'nearest' }); };
 $('restore').onsubmit = async e => {
   e.preventDefault(); found = null; $('restore-pick').hidden = true;
   const code = Sync.parse($('restore-code').value);
   if (!code) return say('코드를 다시 확인해 주세요. GACHA- 뒤에 12자예요.');
   if (code === Sync.code) { say('지금 쓰고 있는 코드예요.'); return Sync.run(); }
+  await look(code);
+};
+async function look(code, user) {
   say('찾고 있어요.');
   try {
     const f = await Sync.find(code);
     if (!f) return say('이 코드로 저장된 목록이 없어요.');
-    found = { code, f };
-    if (!Sync.hasData(state)) return openFound('replace');
+    found = { code, f, user };
+    if (!Sync.hasData(state)) return await openFound('replace');
     say(`목록을 찾았어요. 활동 ${f.data.goals.length}개, 영수증 ${f.data.receipts.length}장. 이 브라우저에 있는 목록은 어떻게 할까요?`);
     $('restore-pick').hidden = false;
   } catch { say('지금은 연결할 수 없어요. 잠시 뒤에 다시 해 주세요.'); }
-};
-async function openFound(mode) {
-  if (!found) return; const { code, f } = found; found = null; $('restore-pick').hidden = true;
-  await Sync.adopt(code, f, mode); $('restore-code').value = ''; say('목록을 불러왔어요.');
 }
+async function openFound(mode) {
+  if (!found) return; const { code, f, user } = found, old = Sync.hasData(state);
+  found = null; $('restore-pick').hidden = true; say('목록을 여는 중이에요.');
+  try {
+    if (old) await Sync.run(); // 아직 코드가 없던 목록이면 여기서 생긴다
+    const before = Sync.code;
+    await Sync.adopt(code, f, mode, user); $('restore-code').value = '';
+    for (const d of document.querySelectorAll('#online details')) d.open = false;
+    say(old && mode === 'replace' ? `목록을 불러왔어요. 방금까지 쓰던 목록은 이 복구 코드로 다시 열 수 있어요: ${Sync.format(before)}` : '목록을 불러왔어요.');
+  } catch { say('지금 목록을 온라인에 저장하지 못해서 그대로 두었어요. 잠시 뒤에 다시 해 주세요.'); }
+}
+
+const waitText = s => s > 90 ? `${Math.ceil(s / 60)}분` : `${s}초`;
+const once = (form, fn) => form.onsubmit = async e => {
+  e.preventDefault(); const b = form.querySelector('[type=submit]'); if (b.disabled) return;
+  b.disabled = true; found = null; $('restore-pick').hidden = true;
+  try { await fn(); } catch { say('지금은 연결할 수 없어요. 잠시 뒤에 다시 해 주세요.'); } finally { b.disabled = false; }
+};
+once($('login'), async () => {
+  const id = Sync.loginId($('login-id').value), pw = $('login-pw').value;
+  if (!id || !pw) return say('아이디와 비밀번호를 확인해 주세요.');
+  say('로그인하고 있어요.');
+  const r = await Sync.login(id, pw);
+  if (!r.ok) return say(r.reason === 'locked' ? `여러 번 틀려서 잠시 막혔어요. ${waitText(r.wait)} 뒤에 다시 해 주세요.` : '아이디나 비밀번호가 맞지 않아요.');
+  $('login-pw').value = '';
+  if (r.code === Sync.code) { Sync.setUser(id); return say('로그인했어요.'); }
+  await look(r.code, id);
+});
+once($('join'), async () => {
+  const id = Sync.loginId($('join-id').value), pw = $('join-pw').value;
+  if (!id) return say('아이디는 영문 소문자, 숫자, 밑줄(_)로 4~20자예요.');
+  if (pw.length < 8) return say('비밀번호는 8자 이상으로 정해 주세요.');
+  if (pw.toLowerCase() === id) return say('비밀번호를 아이디와 다르게 정해 주세요.');
+  if (pw !== $('join-pw2').value) return say('두 비밀번호가 서로 달라요.');
+  say('저장하고 있어요.');
+  const r = await Sync.join(id, pw);
+  if (!r.ok) return say(r.reason === 'taken' ? '이미 있는 아이디예요. 다른 아이디로 해 주세요.' : '목록이 아직 온라인에 저장되지 않았어요. 잠시 뒤에 다시 해 주세요.');
+  $('join-pw').value = $('join-pw2').value = ''; $('join-box').open = false;
+  say('저장했어요. 이제 다른 기기에서도 이 아이디로 로그인할 수 있어요.');
+});
+$('logout').onclick = () => { $('logout-ask').hidden = false; };
+$('logout-no').onclick = () => { $('logout-ask').hidden = true; };
+$('logout-yes').onclick = async () => {
+  $('logout-ask').hidden = true;
+  try { await Sync.logout(); $('join-id').value = ''; say('로그아웃했어요.'); }
+  catch { say('아직 온라인에 저장되지 않은 내용이 있어 로그아웃하지 않았어요. 잠시 뒤에 다시 해 주세요.'); }
+};
 $('pick-merge').onclick = () => openFound('merge');
 $('pick-replace').onclick = () => openFound('replace');
 

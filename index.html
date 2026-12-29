@@ -9,7 +9,7 @@
 <link rel="icon" href="img/key-10.webp">
 <link rel="preload" href="fonts/d2coding-subset.woff2" as="font" type="font/woff2" crossorigin>
 <!-- 파일을 고치면 아래 v 숫자를 모두 올린다. 그래야 브라우저가 옛 파일을 쓰지 않는다 -->
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <p id="alert" role="alert" hidden></p>
@@ -32,17 +32,43 @@
           <div class="line"><strong id="code"></strong><button type="button" id="copy" class="ink">복사</button></div>
           <p class="note">기록이 지워지거나 휴대폰을 바꾸면 이 코드로 되살려요. 코드를 아는 사람은 내 목록을 보고 고칠 수 있으니 혼자만 보관하세요. 잃어버리면 다시 알려 드릴 수 없어요.</p>
         </div>
-        <details>
+        <div id="me" hidden>
+          <div class="line"><span><strong id="me-id"></strong> 로그인됨</span><button type="button" id="logout">로그아웃</button></div>
+          <div id="logout-ask" hidden>
+            <p class="note">이 기기에서 목록이 지워지고, 다시 로그인하면 돌아와요.</p>
+            <div class="tools"><button type="button" id="logout-yes">로그아웃</button><button type="button" id="logout-no">취소</button></div>
+          </div>
+        </div>
+        <details id="login-box">
+          <summary>아이디로 로그인</summary>
+          <form id="login" class="fields">
+            <label>아이디<input id="login-id" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20"></label>
+            <label>비밀번호<input id="login-pw" type="password" autocomplete="current-password" maxlength="100"></label>
+            <button type="submit" class="ink">로그인</button>
+          </form>
+          <p class="note">비밀번호를 잊었다면 복구 코드로 목록을 불러온 뒤 새로 정하세요.</p>
+        </details>
+        <details id="join-box">
+          <summary id="join-title"></summary>
+          <form id="join" class="fields">
+            <label>아이디<input id="join-id" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20"></label>
+            <label>비밀번호 (8자 이상)<input id="join-pw" type="password" autocomplete="new-password" maxlength="100"></label>
+            <label>비밀번호 한 번 더<input id="join-pw2" type="password" autocomplete="new-password" maxlength="100"></label>
+            <button type="submit" class="ink">저장</button>
+          </form>
+          <p class="note">다른 곳에서 쓰는 비밀번호는 쓰지 마세요. 비밀번호와 복구 코드를 모두 잃어버리면 목록을 찾을 수 없어요.</p>
+        </details>
+        <details id="restore-box">
           <summary>복구 코드로 목록 불러오기</summary>
           <form id="restore" class="edit">
             <input id="restore-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30" placeholder="GACHA-" aria-label="복구 코드">
             <button type="submit" class="ink">찾기</button>
           </form>
-          <p id="restore-msg" class="note" role="status"></p>
-          <div id="restore-pick" class="tools" hidden>
-            <button type="button" id="pick-merge">합치기</button><button type="button" id="pick-replace">불러온 목록만 쓰기</button>
-          </div>
         </details>
+        <p id="restore-msg" class="note" role="status"></p>
+        <div id="restore-pick" class="tools" hidden>
+          <button type="button" id="pick-merge">합치기</button><button type="button" id="pick-replace">불러온 목록만 쓰기</button>
+        </div>
       </div>
     </div>
   </section>
@@ -85,9 +111,9 @@
   <img id="shot-img" alt="" hidden>
 </dialog>
 
-<script src="config.js?v=3"></script>
-<script src="sync.js?v=3"></script>
-<script src="app.js?v=3"></script>
-<script src="share.js?v=3"></script>
+<script src="config.js?v=4"></script>
+<script src="sync.js?v=4"></script>
+<script src="app.js?v=4"></script>
+<script src="share.js?v=4"></script>
 </body>
 </html>
