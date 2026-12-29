@@ -8,7 +8,8 @@
 <meta name="theme-color" content="#c9cfc5">
 <link rel="icon" href="img/key-10.webp">
 <link rel="preload" href="fonts/d2coding-subset.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<!-- 파일을 고치면 아래 v 숫자를 모두 올린다. 그래야 브라우저가 옛 파일을 쓰지 않는다 -->
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <p id="alert" role="alert" hidden></p>
@@ -73,11 +74,20 @@
 <dialog id="detail" aria-label="영수증">
   <button type="button" id="close" aria-label="닫기">×</button>
   <div id="detail-body"></div>
-  <button type="button" id="close2">닫기</button>
+  <div class="foot"><button type="button" id="save-img" class="ink">이미지로 저장</button><button type="button" id="close2">닫기</button></div>
 </dialog>
 
-<script src="config.js"></script>
-<script src="sync.js"></script>
-<script src="app.js"></script>
+<dialog id="shot" aria-label="영수증 이미지">
+  <div class="shot-bar">
+    <p id="shot-msg" role="status"></p>
+    <div class="foot"><button type="button" id="shot-share" class="ink" hidden>사진 저장 · 공유</button><a id="shot-down" class="ink" hidden>파일로 저장</a><button type="button" id="shot-close">닫기</button></div>
+  </div>
+  <img id="shot-img" alt="" hidden>
+</dialog>
+
+<script src="config.js?v=3"></script>
+<script src="sync.js?v=3"></script>
+<script src="app.js?v=3"></script>
+<script src="share.js?v=3"></script>
 </body>
 </html>
